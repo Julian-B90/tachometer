@@ -4,6 +4,27 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [0.2.8] - 2026-12-22
+
+### Changed
+
+- Updated react and react-dom to 19.3.1
+- Updated react-router-dom to 7.18.8
+- Updated recharts to 3.11.3
+- Updated vite to 8.4.5
+- Updated @vitejs/plugin-react to 6.3.1
+- Updated TypeScript to 7.1.2 and type definitions (@types/node, @types/react)
+
+### Security
+
+- The react-router-dom and vite updates resolve published advisories (GHSA-2rq8-3rm6-2w8f, GHSA-qhgm-jj2j-75wj, GHSA-p4f5-76q4-ffq7)
+- The runtime image is now distroless `static-debian12:nonroot` and runs as a non-root user
+- Base images are pinned by digest
+
+### Fixed
+
+- `make push-extension` no longer overwrites a tag when the existence check fails, and exits non-zero when it does not push
+
 ## [0.2.7] - 2026-10-15
 
 ### Changed
