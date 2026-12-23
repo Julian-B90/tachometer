@@ -1,1 +1,8 @@
+.git
+**/.DS_Store
+**/*.log
+node_modules
 ui/node_modules
+ui/build
+screenshot.png
+screenshot_2.png

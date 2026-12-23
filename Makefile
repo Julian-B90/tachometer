@@ -1,5 +1,5 @@
 IMAGE?=julianb90/tachometer
-TAG?=0.2.7
+TAG?=0.2.8
 
 BUILDER=buildx-multi-arch
 
@@ -19,7 +19,13 @@ prepare-buildx: ## Create buildx builder for multi-arch build, if not exists
 	docker buildx inspect $(BUILDER) || docker buildx create --name=$(BUILDER) --driver=docker-container --driver-opt=network=host
 
 push-extension: prepare-buildx ## Build & Upload extension image to hub. Do not push if tag already exists: make push-extension tag=0.1
-	docker pull $(IMAGE):$(TAG) && echo "Failure: Tag already exists" || docker buildx build --push --builder=$(BUILDER) --platform=linux/amd64,linux/arm64 --build-arg TAG=$(TAG) --tag=$(IMAGE):$(TAG) .
+	@if out=$$(docker buildx imagetools inspect $(IMAGE):$(TAG) 2>&1); then \
+		echo "Failure: Tag $(IMAGE):$(TAG) already exists" >&2; exit 1; \
+	elif ! printf '%s\n' "$$out" | grep -qF '$(IMAGE):$(TAG): not found'; then \
+		echo "Failure: Could not check whether $(IMAGE):$(TAG) exists:" >&2; \
+		printf '%s\n' "$$out" >&2; exit 1; \
+	fi
+	docker buildx build --push --builder=$(BUILDER) --platform=linux/amd64,linux/arm64 --build-arg TAG=$(TAG) --tag=$(IMAGE):$(TAG) .
 
 help: ## Show this help
 	@echo Please specify a build target. The choices are:

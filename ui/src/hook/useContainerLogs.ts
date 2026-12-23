@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createDockerDesktopClient } from "@docker/extension-api-client";
 
 const useCreateDockerDesktopClient = () => useMemo(() => createDockerDesktopClient(), []);
@@ -6,17 +6,17 @@ const useCreateDockerDesktopClient = () => useMemo(() => createDockerDesktopClie
 export const useContainerLogs = (containerId: string | undefined) => {
   const [lines, setLines] = useState<string[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
-  const bufferRef = useRef("");
   const client = useCreateDockerDesktopClient();
 
-  const start = useCallback(async () => {
-    if (!containerId || isStreaming) return;
+  useEffect(() => {
+    if (!containerId) return;
 
     setLines([]);
     setIsStreaming(true);
-    bufferRef.current = "";
+    // Separate buffers, so that partial stdout and stderr lines do not mix
+    const buffers = { stdout: "", stderr: "" };
 
-    const result = client.docker.cli.exec("logs", [
+    const process = client.docker.cli.exec("logs", [
       "--tail",
       "100",
       "-f",
@@ -28,12 +28,12 @@ export const useContainerLogs = (containerId: string | undefined) => {
           setIsStreaming(false);
         },
         onOutput(data) {
-          const raw = data.stdout ?? "";
-          bufferRef.current += raw;
+          const source = data.stderr ? "stderr" : "stdout";
+          buffers[source] += data[source] ?? "";
           const ansiRegex = /\x1b\[[0-9;]*[a-zA-Z]/g;
-          const cleaned = bufferRef.current.replace(ansiRegex, "");
+          const cleaned = buffers[source].replace(ansiRegex, "");
           const parts = cleaned.split("\n");
-          bufferRef.current = parts.pop() ?? "";
+          buffers[source] = parts.pop() ?? "";
           if (parts.length > 0) {
             setLines((prev) => [...prev, ...parts].slice(-500));
           }
@@ -42,20 +42,10 @@ export const useContainerLogs = (containerId: string | undefined) => {
     });
 
     return () => {
-      result.close();
+      process.close();
       setIsStreaming(false);
     };
-  }, [containerId, client, isStreaming]);
+  }, [containerId, client]);
 
-  const stop = useCallback(() => {
-    setIsStreaming(false);
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      setIsStreaming(false);
-    };
-  }, []);
-
-  return { lines, isStreaming, start, stop };
+  return { lines, isStreaming };
 };
