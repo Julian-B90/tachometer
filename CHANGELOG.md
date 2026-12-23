@@ -23,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Security
 
 - The react-router-dom and vite updates resolve published advisories (GHSA-2rq8-3rm6-2w8f, GHSA-qhgm-jj2j-75wj, GHSA-p4f5-76q4-ffq7)
+- Updated es-toolkit (used by recharts) to resolve GHSA-mc5p-3gj7-h877
 - The runtime image is now distroless `static-debian12:nonroot` and runs as a non-root user
 - Base images are pinned by digest
 - CI scans the image and lockfile with Trivy, and Dependabot proposes updates
