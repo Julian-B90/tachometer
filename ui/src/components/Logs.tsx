@@ -6,12 +6,8 @@ import Head from "./Head";
 
 export function Logs() {
   const { id } = useParams();
-  const { lines, isStreaming, start } = useContainerLogs(id);
+  const { lines, isStreaming } = useContainerLogs(id);
   const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    start();
-  }, [start]);
 
   useEffect(() => {
     if (containerRef.current) {
